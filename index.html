@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>세배 피하기</title>
+<meta name="description" content="설날 한옥에서 조카 아홉 명의 절을 피해 지갑을 지키는 90초 3D 게임">
+<meta property="og:title" content="세배 피하기">
+<meta property="og:description" content="설날 한옥에서 조카 아홉 명의 절을 피해 지갑을 지키는 90초 3D 게임">
+<meta property="og:image" content="https://okpark1205.github.io/sebae/share.jpg">
+<meta property="og:url" content="https://okpark1205.github.io/sebae/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='26' height='19' rx='3' fill='%23b3261e'/%3E%3Cpath d='M4 9l12 9 12-9' fill='none' stroke='%23fff3dc' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a2230; color: #2b2320; font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; -webkit-user-select: none; user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  [hidden] { display: none !important; }
+  #hud { position: fixed; inset: 14px 16px auto; display: flex; justify-content: space-between; align-items: center; pointer-events: none; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #money { background: #b3261e; color: #fff; font-size: 22px; padding: 8px 16px; border-radius: 12px; transform-origin: left; }
+  #money.hit { animation: hit .5s; }
+  @keyframes hit { 30% { transform: scale(1.25) rotate(-4deg); } }
+  #got { position: fixed; z-index: 2; left: 50%; top: 74px; translate: -50% 0; padding: 12px 26px 14px; border-radius: 16px; background: #fff; border: 4px solid #b3261e; text-align: center; white-space: nowrap; font-weight: 800; pointer-events: none; opacity: 0; }
+  #got span { display: block; font-size: 17px; }
+  #got b { display: block; font-size: 34px; line-height: 1.2; color: #b3261e; }
+  #got.hit { animation: got 2.3s; }
+  @keyframes got { 0% { opacity: 0; transform: scale(.4) rotate(-6deg); } 9% { opacity: 1; transform: scale(1.12) rotate(2deg); } 15%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-16px); } }
+  #got.good { top: auto; bottom: 20vh; border-color: #2c7a4b; } #got.good b { color: #2c7a4b; }
+  #quest { position: fixed; left: 50%; top: 16px; translate: -50% 0; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px); padding: 6px 16px 6px 10px; border-radius: 14px; overflow: hidden; background: #fffaf0; box-shadow: 0 2px 10px #0003; font-size: 17px; font-weight: 800; line-height: 1.25; white-space: nowrap; pointer-events: none; }
+  #quest i { position: absolute; inset: 0; background: #ffcf5c; transform: scaleX(0); transform-origin: left; }
+  #quest svg { position: relative; flex: none; width: 30px; height: 30px; }
+  #quest span { position: relative; }
+  #quest small { display: block; font-size: 13px; color: #b3261e; }
+  @media (max-width: 760px) { #quest { top: 66px; } #got { top: 126px; } #got.good { top: auto; } }
+  #how { position: fixed; left: 50%; bottom: 12vh; translate: -50% 0; display: flex; gap: 36px; padding: 18px 28px; border-radius: 20px; background: #1a0f14cc; color: #fff; font-size: 20px; font-weight: 800; text-align: center; white-space: nowrap; pointer-events: none; transition: opacity .4s; }
+  #how.off { opacity: 0; }
+  #how > div { display: grid; gap: 12px; justify-items: center; align-content: end; }
+  #how .keys { display: grid; grid-template-columns: repeat(3, 44px); gap: 6px; }
+  #how kbd { display: grid; place-items: center; height: 44px; border-radius: 9px; background: #fff; color: #2b2320; font: inherit; box-shadow: 0 4px 0 #b9aca3; }
+  #how .keys kbd:first-child { grid-column: 2; } #how .keys kbd:nth-child(2) { grid-column: 1; }
+  #how .space { width: 170px; }
+  #how svg { width: 120px; height: 64px; }
+  #how .finger { animation: drag 1.6s infinite ease-in-out alternate; }
+  @keyframes drag { from { transform: translateX(-32px); } to { transform: translateX(32px); } }
+  #how .touch { display: none; }
+  @media (pointer: coarse) { #how .pc { display: none; } #how .touch { display: grid; } #how { bottom: 150px; gap: 22px; padding: 16px 20px; font-size: 17px; } }
+  #how .dot { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #b3261e; font-size: 16px; }
+  #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 90px 18px #d92b1f; }
+  #flash.hit { animation: flash .8s; }
+  @keyframes flash { 12% { opacity: .85; } }
+  #time { font-size: 40px; line-height: 1; color: #2b2320; -webkit-text-stroke: 6px #fff; paint-order: stroke fill; }
+  .bubble { position: fixed; left: 0; top: 0; background: #fff; border-radius: 12px; padding: 5px 11px; font-size: 15px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+  .bubble.loud { background: #b3261e; color: #fff; font-size: 18px; }
+  #stick { position: fixed; left: 0; top: 0; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 3px solid #ffffffb0; pointer-events: none; }
+  #stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: #ffffffd0; }
+  button { font: inherit; font-size: 19px; font-weight: 800; color: #fff; background: #b3261e; border: 0; border-radius: 14px; padding: 16px; cursor: pointer; }
+  button:hover { background: #951d16; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  #hop { position: fixed; right: 20px; bottom: max(26px, env(safe-area-inset-bottom)); width: 88px; height: 88px; border-radius: 50%; display: none; touch-action: none; }
+  .touch { display: none; }
+  @media (pointer: coarse) { #hop { display: block; } .touch { display: inline; } .pc { display: none; } }
+
+  #start { position: fixed; inset: 0; color: #fff; }
+  #start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #start .foot { position: absolute; inset: auto 0 0; padding: 90px 20px max(30px, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(#1a0f1400, #1a0f14d9 62%); }
+  #start .foot > * { max-width: 440px; margin-inline: auto; }
+  h1 { position: absolute; inset: max(2.5vh, 12px) 0 auto; margin: 0; }
+  #start h1 img { position: static; display: block; width: min(78vw, 42vh, 460px); height: auto; margin: auto; filter: drop-shadow(0 5px 14px #1a0f14b0); }
+  p { font-size: 17px; line-height: 1.55; margin: 0 auto 18px; text-wrap: balance; }
+  .row { display: flex; gap: 12px; }
+  .row button { flex: 1; }
+
+  #intro::before, #intro::after { content: ""; position: fixed; inset: 0 0 auto; height: 10vh; background: #120c10; }
+  #intro::after { inset: auto 0 0; height: 17vh; }
+  #sub { position: fixed; inset: auto 16px 0; height: 17vh; z-index: 1; display: grid; place-content: center; text-align: center; text-wrap: balance; color: #fff; font-size: clamp(19px, 3vw, 27px); font-weight: 700; line-height: 1.4; }
+  #sub.kids { color: #ffd46b; }
+  #skip { position: fixed; z-index: 1; right: 16px; top: calc(5vh - 20px); height: 40px; padding: 0 16px; font-size: 15px; background: #ffffff2b; }
+
+  #end { position: fixed; inset: auto 0 0; padding: 70px 20px max(26px, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(#fff0, #fffffff2 34%); }
+  #end > * { max-width: 420px; margin-inline: auto; }
+  h2 { font-size: 26px; line-height: 1.35; margin: 0 auto 6px; text-wrap: balance; }
+  #left { font-size: 54px; font-weight: 800; color: #b3261e; margin: 0 auto; line-height: 1.2; }
+  #home, #shut, #eat { background: #5b4a44; }
+  #get { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-bottom: 12px; padding: 4px 16px; color: #6b3410; background: #ffe2a6; }
+  #get:hover { background: #ffd584; }
+  #get:focus-visible { outline-color: #b3261e; }
+  #get img { width: 56px; height: 56px; object-fit: contain; }
+  #cookie { position: fixed; inset: 0; z-index: 3; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #1a0f14e0; color: #fff3dc; text-align: center; }
+  #cookie h2 { margin: 0; }
+  #cookie .row { width: 100%; max-width: 420px; }
+  #cookie.shut .row, #cookie:not(.shut) h2 { visibility: hidden; }
+  #crack { position: relative; width: min(100%, 620px, 78vh); aspect-ratio: 3 / 2; padding: 0; background: none; border-radius: 24px; }
+  #crack img { position: absolute; height: 78%; top: 0; pointer-events: none; }
+  #crack .whole { left: 50%; translate: -50% 0; animation: wait 1.8s infinite; }
+  @keyframes wait { 0%, 60%, 100% { transform: none; } 68%, 84% { transform: rotate(-5deg); } 76%, 92% { transform: rotate(5deg); } }
+  #crack .l { right: 50%; } #crack .r { left: 50%; }
+  #cookie.shut .l, #cookie.shut .r, #cookie.shut #luck, #cookie:not(.shut) .whole { visibility: hidden; }
+  #cookie:not(.shut) .l { animation: l .5s cubic-bezier(.2, 1.4, .4, 1); } #cookie:not(.shut) .r { animation: r .5s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes l { from { transform: translateX(16%) rotate(9deg); } } @keyframes r { from { transform: translateX(-16%) rotate(-9deg); } }
+  #luck { position: absolute; inset: auto 0 0; min-height: 34%; display: grid; place-content: center; padding: 12px 20px; background: #fffaf0; color: #2b2320; border-radius: 4px; box-shadow: 0 6px 22px #0007; font-size: clamp(19px, 5.2vw, 27px); line-height: 1.4; text-wrap: balance; }
+  #cookie:not(.shut) #luck { animation: roll .6s .25s backwards; }
+  @keyframes roll { from { clip-path: inset(0 50%); } to { clip-path: inset(0 0); } }
+  @media (prefers-reduced-motion: reduce) { #crack *, #cookie #luck { animation: none !important; } }
+  #card { position: fixed; inset: 0; z-index: 4; padding: 16px 20px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #1a0f14e0; }
+  #card img { min-height: 0; max-width: min(100%, 560px); object-fit: contain; border-radius: 10px; -webkit-touch-callout: default; }
+  #card .row { width: 100%; max-width: 420px; flex: none; }
+</style>
+</head>
+<body>
+<div id="hud" hidden><span id="money"></span><span id="time"></span></div>
+<div id="flash"></div><div id="got" role="status"><span></span><b></b></div>
+<div id="quest" hidden><i></i><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3l9 20-9-5-9 5z" fill="#b3261e"/></svg><span><small></small><b></b></span></div>
+<div id="how" class="off" hidden>
+  <div class="pc"><span class="keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>움직이기</div>
+  <div class="pc"><kbd class="space">스페이스</kbd>뛰어넘기</div>
+  <div class="touch"><svg viewBox="0 0 120 64" aria-hidden="true"><path d="M18 32h84M28 22L18 32l10 10M92 22l10 10-10 10" fill="none" stroke="#ffffff80" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle class="finger" cx="60" cy="32" r="14" fill="#fff"/></svg>화면 끌어서 움직이기</div>
+  <div class="touch"><span class="dot">점프</span>뛰어넘기</div>
+</div>
+<button id="hop" hidden>점프</button>
+<div id="stick" hidden><i></i></div>
+<section id="start" hidden>
+  <picture><source media="(max-aspect-ratio: 9/10)" srcset="title_tall.jpg"><img src="title.jpg" alt="눈 오는 저녁, 불 켜진 한옥 대청마루에 모인 가족"></picture>
+  <h1><img src="logo.png" alt="세배 피하기"></h1>
+  <div class="foot">
+    <p>조카들의 절을 피하면서 명절 심부름을 하세요. <span class="pc">방향키로 도망가고, 스페이스로 뛰어넘어요.</span><span class="touch">화면을 끌어서 도망가고, 점프로 뛰어넘어요.</span></p>
+    <div class="row"><button data-role="삼촌">삼촌으로 시작</button><button data-role="이모">이모로 시작</button></div>
+  </div>
+</section>
+<section id="intro" hidden><div id="sub" aria-live="polite"></div><button id="skip">건너뛰기</button></section>
+<section id="end" hidden>
+  <h2 id="title"></h2>
+  <div id="left"></div>
+  <p id="count"></p>
+  <button id="get"><img src="cookie.png" alt="">2027 포춘쿠키 받기</button>
+  <div class="row"><button id="home">처음으로</button><button id="again">다시 하기</button></div>
+</section>
+<section id="cookie" class="shut" hidden>
+  <h2>톡 눌러서 깨 보세요</h2>
+  <button id="crack" aria-label="포춘쿠키 깨기"><img class="whole" src="cookie.png" alt=""><img class="l" src="cookie_l.png" alt=""><img class="r" src="cookie_r.png" alt=""><span id="luck" role="status"></span></button>
+  <div class="row"><button id="eat">닫기</button><button id="keep">카드 만들기</button></div>
+</section>
+<section id="card" hidden>
+  <img alt="">
+  <div class="row"><button id="shut">닫기</button><button id="save">저장</button><button id="send">보내기</button></div>
+</section>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
